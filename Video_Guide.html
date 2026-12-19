@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>วิดีโอแนะนำระบบเบิกน้ำยาและวัสดุ QR Code | รพ.โนนสะอาด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest: #1B3B20;
+      --forest-mid: #28502E;
+      --moss: #47682C;
+      --mint: #E8F5E9;
+      --cream: #FCFCF8;
+      --text: #1C2B1E;
+      --muted: #516353;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nw {
+      white-space: nowrap;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background: #142417;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .player-shell {
+      width: 100%;
+      max-width: 1040px;
+      background: #0F1C12;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* 16:9 Stage */
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(165deg, #DDECD9 0%, #EFF7EC 50%, #FBFDF9 100%);
+      overflow: hidden;
+    }
+
+    /* Decorative subtle hills at bottom */
+    .stage-hills {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 110px;
+      pointer-events: none;
+      opacity: 0.22;
+      z-index: 0;
+    }
+
+    .progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: rgba(27, 59, 32, 0.12);
+      z-index: 10;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 14%;
+      background: linear-gradient(90deg, #2E7D32, #66BB6A);
+      transition: width 0.45s ease;
+    }
+
+    .scene-badge {
+      position: absolute;
+      top: 16px;
+      left: 22px;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #C8DEC4;
+      color: var(--forest);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 13px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+
+    .scenes-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 54px 44px 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .scene.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .scene-text {
+      flex: 1.15;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scene-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #2E7D32;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .scene-text h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--forest);
+      line-height: 1.25;
+    }
+
+    .scene-text p, .scene-text li {
+      font-size: 1.12rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .scene-text ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scene-text li {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 10px 15px;
+      border-radius: 12px;
+      border-left: 4px solid #43A047;
+      box-shadow: 0 3px 10px rgba(27, 59, 32, 0.06);
+    }
+
+    .scene-visual {
+      flex: 0.9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .visual-card {
+      background: #fff;
+      padding: 12px;
+      border-radius: 18px;
+      box-shadow: 0 14px 34px rgba(27, 59, 32, 0.16);
+      border: 2px solid #D3E6CE;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .visual-card img {
+      max-height: 310px;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .visual-caption {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--forest-mid);
+    }
+
+    /* Traffic Light Cards for Scene 6 */
+    .traffic-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      width: 100%;
+    }
+
+    .t-pill {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      line-height: 1.45;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .t-red { background: #FFEBEE; border: 2px solid #EF9A9A; color: #B71C1C; }
+    .t-amber { background: #FFF8E1; border: 2px solid #FFD54F; color: #8D5300; }
+    .t-green { background: #E8F5E9; border: 2px solid #A5D6A7; color: #1B5E20; }
+
+    /* Subtitles Bar */
+    .subtitle-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      background: rgba(18, 34, 21, 0.88);
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      z-index: 8;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.28);
+    }
+
+    /* Controls Bar */
+    .controls {
+      background: #16281A;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #E2EFE0;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: #28502E;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s;
+    }
+
+    .ctrl-btn:hover { background: #36693E; }
+    .ctrl-btn.primary { background: #43A047; border-color: #66BB6A; }
+    .ctrl-btn.primary:hover { background: #2E7D32; }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dot.active {
+      width: 26px;
+      border-radius: 999px;
+      background: #81C784;
+    }
+
+    .voice-settings {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: #C7DEC4;
+    }
+
+    .voice-settings select {
+      background: #233C27;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="player-shell" id="playerShell">
+    <div class="stage">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="scene-badge" id="sceneBadge">ฉากที่ 1 / 7</div>
+
+      <!-- Decorative hills -->
+      <svg class="stage-hills" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path fill="#28502E" d="M0,70 C240,10 480,100 720,45 C960,-5 1100,80 1200,50 L1200,120 L0,120 Z"/>
+      </svg>
+
+      <div class="scenes-container">
+        <!-- Scene 1: Intro -->
+        <div class="scene active" data-index="0">
+          <div class="scene-text">
+            <span class="scene-tag">🌿 แนะนำการใช้งานระบบใหม่</span>
+            <h2>ระบบเบิกน้ำยาและวัสดุ<br/>ผ่าน <span class="nw">QR Code</span> ✨</h2>
+            <p>กลุ่มงาน<span class="nw">เทคนิคการแพทย์</span> โรงพยาบาลโนนสะอาด จ.อุดรธานี</p>
+            <ul>
+              <li>⚡ <b>รวดเร็ว:</b> สแกนปุ๊บ บันทึกปั๊บ ไม่ต้องเสียเวลาจดมือ</li>
+              <li>🎯 <b>แม่นยำ:</b> ลดโอกาสจด<span class="nw">เลข Lot</span> หรือ<span class="nw">วันหมดอายุ</span><span class="nw">ผิดพลาด</span></li>
+              <li>🚦 <b>ปลอดภัย:</b> มีระบบช่วยเตือนน้ำยา<span class="nw">หมดอายุ</span><span class="nw">อัตโนมัติ</span></li>
+            </ul>
+          </div>
+          <div class="scene-visual">
+            <div class="visual-card">
+              <img src="assets/qr-link.png" alt="QR Code เข้าระบบ" />
+              <div class="visual-caption">📱 สแกนเพื่อเปิดเว็บเบิกน้ำยา</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 2: วัตถุประสงค์ -->
+        <div class="scene" data-index="1">
+          <div class="scene-text">
+            <span class="scene-tag">🎯 วัตถุประสงค์ของระบบ</span>
+            <h2>ทำไมเราถึงเปลี่ยนมาใช้ระบบนี้?</h2>
+            <ul>
+              <li>🚀 <b>ประหยัดเวลา:</b> กดบันทึกแล้ว<span class="nw">สแกนต่อ</span>ได้ทันทีภายในเสี้ยววินาที</li>
+              <li>🔍 <b><span class="nw">ตรวจสอบ</span>ย้อนหลังได้:</b> เก็บข้อมูลครบทั้งชื่อน้ำยา <span class="nw">Lot No.</span> <span class="nw">วันหมดอายุ</span> จุดเบิก และ<span class="nw">ชื่อผู้เบิก</span></li>
+              <li>🛡️ <b>ช่วยคัดกรองคุณภาพ:</b> แจ้งเตือนล่วงหน้าเมื่อพบน้ำยา<span class="nw">ใกล้หมดอายุ</span>หรือหมดอายุแล้ว</li>
+            </ul>
+          </div>
+          <div class="scene-visual">
+            <div class="visual-card" style="padding: 28px 26px; text-align:center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#28502E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+              <div style="font-size: 1.15rem; font-weight:700; color:#1B3B20; margin-top:10px;">ถูกต้อง • รวดเร็ว • สอบกลับได้</div>
+              <div style="font-size: 0.9rem; color:#516353; margin-top:4px;">ข้อมูลส่งตรงเข้า <span class="nw">Google Sheets</span> <span class="nw">อัตโนมัติ</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 3: ขั้นตอนที่ 1 เข้าเว็บ & ใส่ PIN -->
+        <div class="scene" data-index="2">
+          <div class="scene-text">
+            <span class="scene-tag">🔓 ขั้นตอนที่ 1</span>
+            <h2>เปิดเว็บและใส่<span class="nw">รหัส PIN</span></h2>
+            <ul>
+              <li>📱 สแกน <span class="nw">QR Code</span> ประจำ<span class="nw">ห้องปฏิบัติการ</span>เพื่อเปิดหน้าเว็บ</li>
+              <li>🔑 พิมพ์ <b class="nw">รหัส PIN</b> ประจำ<span class="nw">ห้องปฏิบัติการ</span> แล้วกดปุ่มสีเขียว <b class="nw">"ปลดล็อกหน้าจอ"</b></li>
+              <li>⏳ <i>หมายเหตุ:</i> หากกรอกรหัสผิดครบ <span class="nw">5 ครั้ง</span> ระบบจะล็อกชั่วคราว <span class="nw">3 นาที</span></li>
+            </ul>
+          </div>
+          <div class="scene-visual">
+            <div class="visual-card">
+              <img src="assets/step1-lock.png" alt="หน้าล็อก PIN" />
+              <div class="visual-caption">หน้าต่างยืนยันรหัสผ่านเข้าใช้งาน</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 4: ขั้นตอนที่ 2 สแกน QR & บันทึก -->
+        <div class="scene" data-index="3">
+          <div class="scene-text">
+            <span class="scene-tag">📸 ขั้นตอนที่ 2</span>
+            <h2>สแกน <span class="nw">QR Code</span> และกดบันทึก</h2>
+            <ul>
+              <li>📷 กดปุ่ม <b class="nw">"เปิดกล้องสแกน QR Code"</b> แล้วส่องไปที่ฉลากขวดน้ำยา</li>
+              <li>✨ ชื่อน้ำยา <span class="nw">Lot No.</span> และ<span class="nw">วันหมดอายุ</span>จะแสดงขึ้นมา<span class="nw">โดยอัตโนมัติ</span></li>
+              <li>✅ เลือก <b>จุดเบิก จำนวน และ<span class="nw">ชื่อผู้เบิก</span></b> แล้วกดปุ่ม <b class="nw">"บันทึกเข้าแท็บ เบิก"</b></li>
+            </ul>
+          </div>
+          <div class="scene-visual">
+            <div class="visual-card">
+              <img src="assets/step2-form.png" alt="หน้าจอฟอร์มบันทึก" />
+              <div class="visual-caption">💡 กด <span class="nw">"ล็อกค่าเริ่มต้น"</span> ได้เมื่อเบิกหลายขวดติดกัน</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 5: ขั้นตอนที่ 3 กรณีกล้องสแกนไม่ติด -->
+        <div class="scene" data-index="4">
+          <div class="scene-text">
+            <span class="scene-tag">📱 ขั้นตอนที่ 3 (กรณีสแกนไม่ติด)</span>
+            <h2>ใช้กล้องมือถือปกติช่วยสแกน</h2>
+            <ul>
+              <li>📷 เปิด <b>แอปกล้องถ่ายรูปปกติในมือถือ</b> ส่องที่ <span class="nw">QR Code</span> บนกล่อง</li>
+              <li>👆 แตะแถบข้อความที่ปรากฏขึ้นมา แล้วกด <b class="nw">"คัดลอก"</b></li>
+              <li>📋 นำมาวางในช่องด้านบน แล้วกดปุ่ม <b class="nw">"แยกข้อมูล"</b> ได้ทันที</li>
+            </ul>
+          </div>
+          <div class="scene-visual">
+            <div class="visual-card" style="background:#1a1a1a;">
+              <img src="assets/step3-mobile-qr.jpg" alt="สแกนด้วยกล้องมือถือ" />
+              <div class="visual-caption" style="color:#fff;">ใช้ได้ทั้ง <span class="nw">iPhone</span> และ <span class="nw">Android</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 6: ขั้นตอนที่ 4 ดูสัญญาณสีวันหมดอายุ -->
+        <div class="scene" data-index="5">
+          <div class="scene-text">
+            <span class="scene-tag">🚦 ขั้นตอนที่ 4</span>
+            <h2>ดูสัญญาณสี<span class="nw">วันหมดอายุ</span>ก่อนหยิบใช้</h2>
+            <p>ทุกครั้งที่สแกน ระบบจะคำนวณอายุน้ำยาและแจ้งเตือนด้วย 3 สีชัดเจน:</p>
+            <div class="traffic-stack">
+              <div class="t-pill t-red">🚨 <b>สีแดง (หมดอายุแล้ว):</b> ให้<span class="nw">คัดแยกออก</span> <span class="nw">ห้ามนำไปใช้งาน</span></div>
+              <div class="t-pill t-amber">⚠️ <b>สีส้ม (<span class="nw">เหลือ 1 – 90 วัน</span>):</b> หยิบใช้ก่อนตามหลัก <b>FEFO</b> (<span class="nw">First Expired, First Out</span> : <span class="nw">หมดอายุก่อน</span> <span class="nw">ใช้ออกก่อน</span>)</div>
+              <div class="t-pill t-green">✅ <b>สีเขียว (<span class="nw">เกิน 90 วัน</span>):</b> อายุปกติ <span class="nw">นำไปใช้งาน</span>ได้ตามปกติ</div>
+            </div>
+          </div>
+          <div class="scene-visual">
+            <div class="visual-card" style="padding: 28px 26px; text-align:center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#28502E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <div style="font-size: 1.1rem; font-weight:700; color:#1B3B20; margin-top:10px;">แจ้งเตือน<span class="nw">วันหมดอายุ</span><span class="nw">อัตโนมัติ</span></div>
+              <div style="font-size: 0.9rem; color:#516353; margin-top:4px;">ช่วยลดโอกาสใช้น้ำยาหมดอายุ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 7: ความปลอดภัย & จบ -->
+        <div class="scene" data-index="6">
+          <div class="scene-text">
+            <span class="scene-tag">🛡️ ความปลอดภัยและ<span class="nw">การใช้งานต่อเนื่อง</span></span>
+            <h2>ใช้งานอย่างมั่นใจและปลอดภัย</h2>
+            <ul>
+              <li>🔒 <b>ลุกจากโต๊ะทำงาน:</b> กดปุ่ม <b class="nw">"ล็อกหน้าจอ"</b> ทุกครั้ง (หรือระบบจะล็อกให้อัตโนมัติใน <span class="nw">10 นาที</span>)</li>
+              <li>📡 <b>เน็ตสะดุดชั่วคราว:</b> ระบบเก็บคิวค้างส่งไว้ในเครื่อง ไม่ต้องกังวลเรื่องข้อมูลหาย</li>
+              <li>📝 <b>เน็ตล่มเกิน <span class="nw">1 ชั่วโมง</span>:</b> จดลงสมุด <span class="nw">Logbook</span> สำรอง แล้ว<span class="nw">บันทึกย้อนหลัง</span>ภายใน <span class="nw">24 ชั่วโมง</span></li>
+            </ul>
+          </div>
+          <div class="scene-visual">
+            <div class="visual-card" style="padding: 28px 26px; text-align:center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#28502E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+              <div style="font-size: 1.15rem; font-weight:700; color:#1B3B20; margin-top:10px;">💚 ขอบคุณพี่ ๆ น้อง ๆ ทุกคนค่ะ</div>
+              <div style="font-size: 0.9rem; color:#516353; margin-top:4px;">กลุ่มงาน<span class="nw">เทคนิคการแพทย์</span> รพ.โนนสะอาด</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subtitle-bar" id="subtitleBar">กดปุ่ม "▶ เล่นวิดีโอ" ด้านล่าง เพื่อรับชมคำแนะนำการใช้งานนะคะ</div>
+    </div>
+
+    <div class="controls">
+      <div class="btn-group">
+        <button class="ctrl-btn primary" id="playBtn" onclick="togglePlay()">▶ เล่นวิดีโอ</button>
+        <button class="ctrl-btn" onclick="prevScene()">⏮</button>
+        <button class="ctrl-btn" onclick="nextScene()">⏭</button>
+        <button class="ctrl-btn" id="muteBtn" onclick="toggleMute()">🔊 เสียง: เปิด</button>
+        <button class="ctrl-btn" onclick="toggleFullscreen()">⛶ เต็มจอ</button>
+      </div>
+
+      <div class="dots" id="dotsContainer"></div>
+
+      <div class="voice-settings">
+        <span>เสียงพากย์:</span>
+        <select id="voiceSelect" style="max-width:190px;"></select>
+        <button class="ctrl-btn" style="padding:6px 10px; font-size:0.8rem;" onclick="testVoice()">🔊 ลองฟังเสียง</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const narrations = [
+      "สวัสดีค่ะ พี่ ๆ น้อง ๆ ห้องแล็บทุกคน วันนี้หนูขอมาแนะนำ ระบบเบิกน้ำยาและวัสดุแบบสแกนคิวอาร์โค้ดนะคะ ที่ทำขึ้นมาเพื่อให้พวกเราทำงานกันได้ง่ายขึ้น เร็วขึ้น แล้วก็ไม่ต้องเสียเวลามานั่งจดมือเหมือนเมื่อก่อนเลยค่ะ",
+      "ตัวระบบนี้จะช่วยลดความผิดพลาดเวลาจดเลขล็อต หรือวันหมดอายุนะคะ ข้อมูลที่สแกนจะส่งตรงเข้ากูเกิลชีตเลย ทำให้ตามเช็กย้อนหลังได้ง่ายมาก แล้วก็ช่วยเตือนล่วงหน้าถ้าน้ำยาใกล้หมดอายุด้วยค่ะ",
+      "เริ่มต้นใช้งานไม่ยากเลยค่ะ แค่สแกนคิวอาร์โค้ดเปิดหน้าเว็บขึ้นมา แล้วใส่รหัสพินประจำห้องปฏิบัติการ กดปลดล็อกหน้าจอ เท่านี้ก็พร้อมใช้งานแล้วค่ะ",
+      "พอเข้ามาแล้ว ให้กดปุ่มเปิดกล้องสแกนคิวอาร์โค้ด แล้วส่องไปที่ฉลากขวดน้ำยาได้เลยนะคะ ระบบจะดึงชื่อน้ำยา เลขล็อต แล้วก็วันหมดอายุมาใส่ให้เองเลย จากนั้นเราแค่เลือกจุดเบิก จำนวน กับชื่อผู้เบิก กดบันทึกปุ๊บ เสร็จเรียบร้อยค่ะ",
+      "แต่ถ้าวันไหนกล้องหน้าเว็บสแกนไม่ติด ไม่ต้องตกใจนะคะ ให้เปิดกล้องถ่ายรูปปกติในมือถือส่องที่คิวอาร์โค้ดแทน แตะตรงข้อความที่เด้งขึ้นมาแล้วกดคัดลอก เอามาวางในช่องแยกข้อมูลด้านบน ก็ใช้งานได้เหมือนกันเลยค่ะ",
+      "อีกจุดที่สำคัญมากก็คือแถบสีแจ้งเตือนวันหมดอายุนะคะ ถ้าขึ้นสีแดงแปลว่าหมดอายุแล้ว ให้คัดแยกออกเลยนะคะ ห้ามนำไปใช้ ถ้าเป็นสีส้มคือเหลือหนึ่งถึงเก้าสิบวัน ให้หยิบมาใช้ก่อนตามหลักฟีโฟ่ ส่วนสีเขียวคือยังใช้งานได้ตามปกติเลยค่ะ",
+      "เวลาลุกออกจากโต๊ะทำงาน อย่าลืมกดปุ่มล็อกหน้าจอไว้ด้วยนะคะ หรือถ้าลืม ระบบก็จะล็อกให้เองในสิบนาทีค่ะ ส่วนถ้าวันไหนเน็ตล่มเกินหนึ่งชั่วโมง ก็จดลงสมุดสำรองไว้ก่อน แล้วค่อยมาคีย์ย้อนหลังได้นะคะ ขอบคุณพี่ ๆ ทุกคนมากเลยค่ะ"
+    ];
+
+    let currentIdx = 0;
+    let isPlaying = false;
+    let isMuted = false;
+    let fallbackTimer = null;
+
+    const scenes = document.querySelectorAll(".scene");
+    const totalScenes = scenes.length;
+    const dotsContainer = document.getElementById("dotsContainer");
+
+    // Create dots
+    for (let i = 0; i < totalScenes; i++) {
+      const d = document.createElement("div");
+      d.className = "dot" + (i === 0 ? " active" : "");
+      d.onclick = () => jumpToScene(i);
+      dotsContainer.appendChild(d);
+    }
+
+    function renderScene() {
+      scenes.forEach((s, idx) => s.classList.toggle("active", idx === currentIdx));
+      document.querySelectorAll(".dot").forEach((d, idx) => d.classList.toggle("active", idx === currentIdx));
+      document.getElementById("sceneBadge").textContent = `ฉากที่ ${currentIdx + 1} / ${totalScenes}`;
+      document.getElementById("progressFill").style.width = `${((currentIdx + 1) / totalScenes) * 100}%`;
+      document.getElementById("subtitleBar").textContent = narrations[currentIdx];
+    }
+
+    function testVoice() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance("สวัสดีค่ะ พี่ๆ น้องๆ ห้องแล็บทุกคน วันนี้หนูขอมาแนะนำวิธีเบิกน้ำยาแบบง่ายๆ ให้ฟังนะคะ");
+      utter.lang = "th-TH";
+      utter.pitch = 1.18;
+      utter.rate = 1.03;
+      const voices = window.speechSynthesis.getVoices();
+      const selectedName = document.getElementById("voiceSelect").value;
+      const thVoice = voices.find(v => v.name === selectedName) || pickBestFemaleThaiVoice(voices);
+      if (thVoice) utter.voice = thVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakScene(idx) {
+      clearTimeout(fallbackTimer);
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+
+      if (!isPlaying) return;
+
+      const text = narrations[idx];
+      if (!isMuted && "speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "th-TH";
+        utter.pitch = 1.18;
+        utter.rate = 1.03;
+
+        const voices = window.speechSynthesis.getVoices();
+        const selectedName = document.getElementById("voiceSelect").value;
+        const thVoice = voices.find(v => v.name === selectedName) || pickBestFemaleThaiVoice(voices);
+        if (thVoice) utter.voice = thVoice;
+
+        let finished = false;
+        const advance = () => {
+          if (finished || !isPlaying) return;
+          finished = true;
+          clearTimeout(fallbackTimer);
+          if (currentIdx < totalScenes - 1) {
+            currentIdx++;
+            renderScene();
+            setTimeout(() => speakScene(currentIdx), 450);
+          } else {
+            stopPlay();
+          }
+        };
+
+        utter.onend = advance;
+        utter.onerror = advance;
+        window.speechSynthesis.speak(utter);
+
+        // Fallback เผื่อเบราว์เซอร์ไม่มีเสียงภาษาไทย
+        fallbackTimer = setTimeout(advance, 14000);
+      } else {
+        fallbackTimer = setTimeout(() => {
+          if (!isPlaying) return;
+          if (currentIdx < totalScenes - 1) {
+            currentIdx++;
+            renderScene();
+            speakScene(currentIdx);
+          } else {
+            stopPlay();
+          }
+        }, 7000);
+      }
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        stopPlay();
+      } else {
+        if (currentIdx === totalScenes - 1) currentIdx = 0;
+        isPlaying = true;
+        document.getElementById("playBtn").textContent = "⏸ หยุดชั่วคราว";
+        renderScene();
+        speakScene(currentIdx);
+      }
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      clearTimeout(fallbackTimer);
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      document.getElementById("playBtn").textContent = "▶ เล่นวิดีโอ";
+    }
+
+    function jumpToScene(idx) {
+      currentIdx = idx;
+      renderScene();
+      if (isPlaying) speakScene(currentIdx);
+    }
+
+    function prevScene() {
+      jumpToScene(Math.max(0, currentIdx - 1));
+    }
+
+    function nextScene() {
+      jumpToScene(Math.min(totalScenes - 1, currentIdx + 1));
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("muteBtn").textContent = isMuted ? "🔇 เสียง: ปิด" : "🔊 เสียง: เปิด";
+      if (isMuted && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      } else if (isPlaying) {
+        speakScene(currentIdx);
+      }
+    }
+
+    function toggleFullscreen() {
+      const el = document.getElementById("playerShell");
+      if (!document.fullscreenElement) {
+        el.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function pickBestFemaleThaiVoice(voices) {
+      const thVoices = voices.filter(v => v.lang.toLowerCase().includes("th"));
+      if (thVoices.length === 0) return null;
+      // บังคับเลือกเสียงผู้หญิงเป็นอันดับ 1 ทั้ง Edge (Premwadee), iPhone (Kanya), Android (Google/thf)
+      return (
+        thVoices.find(v => /premwadee/i.test(v.name)) ||
+        thVoices.find(v => /kanya|google|achara|thf|female/i.test(v.name) && !/pattara|niwat|thm|male/i.test(v.name)) ||
+        thVoices.find(v => !/pattara|niwat|thm/i.test(v.name)) ||
+        thVoices[0]
+      );
+    }
+
+    function populateThaiVoices() {
+      const select = document.getElementById("voiceSelect");
+      if (!select || !("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const thVoices = voices.filter(v => v.lang.toLowerCase().includes("th"));
+
+      select.innerHTML = "";
+      if (thVoices.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "ไม่พบเสียงไทยในเครื่อง";
+        select.appendChild(opt);
+        return;
+      }
+
+      const best = pickBestFemaleThaiVoice(voices);
+      let hasFemale = false;
+      thVoices.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        const isMale = /pattara|niwat/i.test(v.name);
+        if (!isMale) hasFemale = true;
+        opt.textContent = v.name.replace("Microsoft ", "").replace(" Online (Natural)", " (เสียงธรรมชาติ)") + (isMale ? " [ชาย]" : "");
+        if (best && v.name === best.name) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      if (!hasFemale && !isPlaying) {
+        document.getElementById("subtitleBar").textContent = "⚠️ ตอนนี้เบราว์เซอร์มีเฉพาะเสียงผู้ชาย (Pattara) กรุณาเปิดไฟล์นี้ด้วย Microsoft Edge (และต่อเน็ต) เพื่อใช้เสียง Premwadee (เสียงธรรมชาติ) ค่ะ";
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      populateThaiVoices();
+      window.speechSynthesis.onvoiceschanged = populateThaiVoices;
+    }
+  </script>
+</body>
+</html>
