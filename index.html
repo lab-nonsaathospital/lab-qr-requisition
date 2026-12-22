@@ -966,6 +966,7 @@
               <option value="PCU">PCU</option>
               <option value="ผู้ป่วยนอก">ผู้ป่วยนอก</option>
               <option value="NCD">NCD</option>
+              <option value="ตัดจ่ายหมดอายุ">🚨 ตัดจ่ายหมดอายุ</option>
             </select>
           </div>
           <div class="form-group">
@@ -1614,10 +1615,10 @@
 
       const expVal = document.getElementById("expDate").value.trim();
       const expStatus = updateExpirationAlert(expVal);
-      if (expStatus === "expired") {
-        const proceedExpired = confirm("🚨 คำเตือน: น้ำยา/วัสดุรายการนี้หมดอายุแล้ว!\n\nต้องการยืนยันการบันทึกรายการนี้หรือไม่?");
+      if (expStatus === "expired" && deptVal !== "ตัดจ่ายหมดอายุ") {
+        const proceedExpired = confirm("🚨 คำเตือน: น้ำยา/วัสดุรายการนี้หมดอายุแล้ว!\n\nหากต้องการตัดยอดหมดอายุ แนะนำให้เปลี่ยนจุดเบิกเป็น \"ตัดจ่ายหมดอายุ\"\nหรือกด OK เพื่อยืนยันบันทึกเข้าแท็บเบิกปกติ");
         if (!proceedExpired) {
-          document.getElementById("expDate").focus();
+          document.getElementById("department").focus();
           return;
         }
       }
@@ -1642,7 +1643,8 @@
 
       // 1. ตอบสนองทันทีระดับเสี้ยววินาที (Instant Response 0 วินาที)
       if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
-      showStatus(`✓ บันทึก "${itemVal}" เรียบร้อย (กำลังซิงก์เข้าชีต...)`, "success");
+      const actionLabel = (deptVal === "ตัดจ่ายหมดอายุ") ? "ตัดจ่ายหมดอายุ" : "บันทึก";
+      showStatus(`✓ ${actionLabel} "${itemVal}" เรียบร้อย (กำลังซิงก์เข้าชีต...)`, "success");
 
       // 2. เคลียร์เฉพาะข้อมูลรายการ เพื่อให้เจ้าหน้าที่ยิงสแกนขวดถัดไปได้ทันที!
       document.getElementById("rawQrInput").value = "";
